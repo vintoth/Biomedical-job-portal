@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Biomedical Engineering Job Portal</title>
+  <style>
+    :root { --primary: #0f62fe; --primary-dark: #0043ce; --bg: #f4f7fb; --card: #ffffff; --text: #161616; --muted: #525252; --border: #dce3ec; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); margin: 0; }
+    header { background: var(--primary); color: #fff; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 20px; }
+    header small { opacity: 0.9; font-size: 13px; }
+    .container { max-width: 1140px; margin: 20px auto; padding: 0 16px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; }
+    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input, select, button { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px; }
+    input[type="text"], input[type="email"] { flex: 1 1 200px; }
+    button { background: var(--primary); color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    button:hover { background: var(--primary-dark); }
+    .btn-light { background: #ffffff; color: var(--primary-dark); }
+    .btn-light:hover { background: #e5f0ff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+    .job-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .job-title { font-size: 16px; font-weight: 700; color: #0f172a; margin: 0 0 4px 0; }
+    .meta { font-size: 13px; color: var(--muted); margin: 2px 0; }
+    .badge { display: inline-block; background: #e5f0ff; color: var(--primary-dark); padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .apply-link { color: var(--primary); text-decoration: none; font-weight: 700; font-size: 14px; }
+    .apply-link:hover { text-decoration: underline; }
+    .msg { font-size: 13px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Global Biomedical Engineering Job Portal</h1>
+      <small>24/7 Auto-Sync (5-min APIs + Daily 20+ Portals) | Resume Match Email Alerts</small>
+    </div>
+    <button class="btn-light" onclick="syncNow()" id="syncBtn">Sync Live Jobs</button>
+  </header>
+
+  <main class="container">
+    <section class="stats">
+      <div class="stat-box">
+        <div class="stat-label">Active Jobs</div>
+        <div class="stat-val" id="statCount">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Last Auto-Sync</div>
+        <div class="stat-val" id="statSync" style="font-size:15px;">Checking...</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Active RSS Feeds</div>
+        <div class="stat-val" id="statRss">0</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin:0 0 12px 0;">Upload Your Resume (Get Instant Job Alerts)</h3>
+      <form id="resumeForm" class="form-row">
+        <input type="text" name="name" placeholder="Full Name" required />
+        <input type="email" name="email" placeholder="Email Address" required />
+        <input type="file" name="resume" accept=".pdf,.docx" required />
+        <button type="submit">Upload &amp; Enable Alerts</button>
+      </form>
+      <div id="uploadMsg" class="msg"></div>
+    </section>
+
+    <section class="card form-row">
+      <input type="text" id="searchInput" placeholder="Search role, hospital, MRI, Dialysis, company..." oninput="loadJobs()" />
+      <select id="regionFilter" onchange="loadJobs()">
+        <option value="ALL">All Regions</option>
+        <option value="Remote">Remote</option>
+        <option value="Europe">Europe</option>
+        <option value="North America">North America</option>
+        <option value="Asia-Pacific">Asia-Pacific</option>
+        <option value="Middle East & Africa">Middle East &amp; Africa</option>
+        <option value="Global">Global</option>
+      </select>
+    </section>
+
+    <section id="jobGrid" class="grid"></section>
+  </main>
+
+  <script>
+    async function loadJobs() {
+      const q = encodeURIComponent(document.getElementById("searchInput").value || "");
+      const region = encodeURIComponent(document.getElementById("regionFilter").value || "ALL");
+      const res = await fetch(`/api/jobs?q=${q}&region=${region}`);
+      const data = await res.json();
+
+      document.getElementById("statCount").textContent = data.count;
+      document.getElementById("statSync").textContent = data.last_sync || "Pending";
+      document.getElementById("statRss").textContent = data.active_rss_sources;
+
+      const grid = document.getElementById("jobGrid");
+      if (!data.jobs || data.jobs.length === 0) {
+        grid.innerHTML = "<p>No matching biomedical roles found yet. Auto-sync runs every 5 minutes.</p>";
+        return;
+      }
+
+      grid.innerHTML = data.jobs.map(j => `
+        <article class="job-card">
+          <div>
+            <h4 class="job-title">${escapeHtml(j.title)}</h4>
+            <div class="meta"><strong>${escapeHtml(j.company)}</strong> &bull; ${escapeHtml(j.location)}</div>
+            <div class="meta">Posted: ${escapeHtml(j.posted_at)}</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge">${escapeHtml(j.source)}</span>
+            <a class="apply-link" href="${escapeHtml(j.url)}" target="_blank" rel="noopener noreferrer">View &amp; Apply &rarr;</a>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function escapeHtml(val) {
+      return String(val || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    async function syncNow() {
+      const btn = document.getElementById("syncBtn");
+      btn.textContent = "Syncing...";
+      btn.disabled = true;
+      await fetch("/api/sync-now", { method: "POST" });
+      btn.textContent = "Sync Live Jobs";
+      btn.disabled = false;
+      loadJobs();
+    }
+
+    document.getElementById("resumeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("uploadMsg");
+      msg.style.color = "#1e40af";
+      msg.textContent = "Uploading and scanning resume...";
+      const res = await fetch("/api/upload-resume", { method: "POST", body: new FormData(e.target) });
+      const data = await res.json();
+      if (res.ok) {
+        msg.style.color = "#15803d";
+        msg.textContent = `${data.message} Skills detected: ${data.detected_keywords.join(", ")}`;
+        e.target.reset();
+      } else {
+        msg.style.color = "#b91c1c";
+        msg.textContent = data.error || "Upload failed.";
+      }
+    });
+
+    loadJobs();
+  </script>
+</body>
+</html>
