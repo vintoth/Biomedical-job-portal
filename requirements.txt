@@ -1,0 +1,8 @@
+flask
+flask-cors
+apscheduler
+requests
+feedparser
+pypdf2
+python-docx
+gunicorn

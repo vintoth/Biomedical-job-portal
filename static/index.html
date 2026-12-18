@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioMedJobs | Verified Biomedical Engineering Career Portal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand">
+        <span class="brand-icon">+</span>
+        <span class="brand-text">BioMed<strong>Jobs</strong></span>
+      </div>
+      <nav class="nav-links">
+        <a href="#jobs">Biomedical Jobs</a>
+        <a href="#applied-section">Applied Jobs (<span id="navAppliedCount">0</span>)</a>
+        <a href="#profile-alerts">Resume &amp; Alerts</a>
+        <button id="openProfileBtn" class="btn btn-outline" type="button">Profile</button>
+        <button id="syncNowBtn" class="btn btn-outline" type="button">Sync Now</button>
+        <button id="openPostModalBtn" class="btn btn-primary" type="button">Post BioMed Job</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-content">
+      <h1>Verified Biomedical Engineering &amp; Clinical Careers</h1>
+      <p>Strictly biomedical roles with full job responsibilities, salary details, posting date, deadline, resume match score %, and instant email alerts.</p>
+
+      <div class="stats-strip">
+        <div class="stat-pill">Today's New Jobs: <strong id="todayNewCount">0</strong></div>
+        <div class="stat-pill">Active Candidate: <strong id="activeUserLabel">Guest (Click Profile to Login)</strong></div>
+        <div class="stat-pill" id="syncStatusText">24/7 Sync: Ready</div>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search role, MRI, dialysis, IEC 60601, company, or portal..." />
+        <select id="categoryFilter">
+          <option value="ALL">All BioMed Domains</option>
+          <option value="Biomedical Engineering">Biomedical Engineering</option>
+          <option value="Medical Devices">Medical Devices</option>
+          <option value="Biotech Research">Biotech Research</option>
+          <option value="Quality &amp; Regulatory">Quality &amp; Regulatory</option>
+        </select>
+        <select id="experienceFilter">
+          <option value="ALL">Fresher &amp; Experienced</option>
+          <option value="Fresher">Fresher</option>
+          <option value="Experienced">Experienced</option>
+        </select>
+        <select id="typeFilter">
+          <option value="ALL">All Work Modes</option>
+          <option value="On-site">On-site</option>
+          <option value="Hybrid">Hybrid</option>
+          <option value="Remote">Remote</option>
+        </select>
+        <button id="searchBtn" class="btn btn-primary" type="button">Search</button>
+      </div>
+
+      <div class="quick-filters">
+        <button id="todayOnlyBtn" class="chip-btn" type="button">Today's Posted Jobs Only</button>
+        <button id="resetFiltersBtn" class="chip-btn" type="button">Show All BioMed Jobs</button>
+      </div>
+    </div>
+  </section>
+
+  <main id="jobs" class="jobs-section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>Verified Biomedical Job Openings</h2>
+          <p class="muted-sub">Click <strong>Full Details &amp; Match %</strong> before applying to view complete description, responsibilities, salary, deadline, and resume suitability.</p>
+        </div>
+        <span id="jobCount" class="job-count">Showing 0 jobs</span>
+      </div>
+      <div id="jobsList" class="jobs-grid"></div>
+    </div>
+  </main>
+
+  <section id="applied-section" class="applied-section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>Jobs You Have Applied For</h2>
+          <p class="muted-sub">Tracks every biomedical position you applied to, the source portal, and the date applied.</p>
+        </div>
+        <span id="appliedCountBadge" class="job-count">0 Applied</span>
+      </div>
+      <div id="appliedList" class="applied-grid"></div>
+    </div>
+  </section>
+
+  <section id="profile-alerts" class="alerts-section">
+    <div class="container alert-box">
+      <div>
+        <h2>Login / Candidate Profile &amp; Resume Upload</h2>
+        <p>Save your profile details (Age, Education, Experience, Fresher/Experienced) and upload your Resume (PDF/DOCX/TXT) for automatic resume match % and email alerts.</p>
+      </div>
+      <form id="quickResumeForm" class="alert-form" enctype="multipart/form-data">
+        <input type="text" id="quickName" name="full_name" placeholder="Full Name" required />
+        <input type="email" id="quickEmail" name="email" placeholder="Email Address" required />
+        <select id="quickExpStatus" name="experience_status">
+          <option value="Experienced">Experienced</option>
+          <option value="Fresher">Fresher</option>
+        </select>
+        <input type="text" id="quickSkills" name="skills" placeholder="Key skills (e.g., MRI, Dialysis, ISO 13485)" />
+        <input type="file" id="quickResumeFile" name="resume" accept=".pdf,.docx,.txt" />
+        <button type="submit" class="btn btn-primary">Save &amp; Upload Resume</button>
+      </form>
+      <p id="quickFeedback" class="feedback-msg"></p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 BioMedJobs Portal. Verified Biomedical Engineering &amp; Healthcare Careers.</p>
+    </div>
+  </footer>
+
+  <!-- Full Job Details & Resume Suitability Modal (Before Applying) -->
+  <div id="jobDetailModal" class="modal hidden">
+    <div class="modal-content modal-wide">
+      <div class="modal-header">
+        <div>
+          <span id="detailMatchBadge" class="match-pill">Resume Match: --%</span>
+          <h3 id="detailTitle" class="modal-title">Job Title</h3>
+          <p id="detailSub" class="muted-sub"></p>
+        </div>
+        <button id="closeDetailModalBtn" class="close-btn" type="button">&times;</button>
+      </div>
+
+      <div id="detailBody" class="detail-grid"></div>
+
+      <div class="modal-footer-actions">
+        <button id="proceedApplyBtn" class="btn btn-primary" type="button">Apply for This Role Now</button>
+        <a id="detailExternalLink" class="btn btn-outline hidden" target="_blank" rel="noopener noreferrer">Open Source Portal</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Apply Job Modal -->
+  <div id="applyJobModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="applyModalTitle">Apply for Position</h3>
+        <button id="closeApplyModalBtn" class="close-btn" type="button">&times;</button>
+      </div>
+      <form id="applyJobForm" class="modal-form">
+        <input type="hidden" id="applyJobId" />
+        <label>Full Name
+          <input type="text" id="applicantName" required />
+        </label>
+        <label>Email Address
+          <input type="email" id="applicantEmail" required />
+        </label>
+        <label>Education / Qualification
+          <input type="text" id="applicantDegree" placeholder="e.g., B.E. Biomedical Engineering" required />
+        </label>
+        <label>Cover Note / Experience Summary
+          <textarea id="applicantNote" rows="3" placeholder="Highlight your clinical/biomedical experience..." required></textarea>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Confirm &amp; Submit Application</button>
+      </form>
+      <p id="applyFeedback" class="feedback-msg"></p>
+    </div>
+  </div>
+
+  <!-- Login / Profile & Recruiter View Modal -->
+  <div id="profileModal" class="modal hidden">
+    <div class="modal-content modal-wide">
+      <div class="modal-header">
+        <h3>Candidate Login &amp; Profile</h3>
+        <button id="closeProfileModalBtn" class="close-btn" type="button">&times;</button>
+      </div>
+
+      <div class="mode-switch">
+        <button id="candidateTabBtn" class="chip-btn active" type="button">Edit / Login Profile</button>
+        <button id="recruiterTabBtn" class="chip-btn" type="button">Hiring / Recruiter View</button>
+      </div>
+
+      <div id="candidateProfilePanel">
+        <form id="fullProfileForm" class="modal-form" enctype="multipart/form-data">
+          <div class="form-row">
+            <label>Full Name
+              <input type="text" id="profName" name="full_name" required />
+            </label>
+            <label>Email (Login ID)
+              <input type="email" id="profEmail" name="email" required />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Age
+              <input type="text" id="profAge" name="age" placeholder="e.g., 26" />
+            </label>
+            <label>Fresher / Experienced
+              <select id="profExpStatus" name="experience_status">
+                <option value="Experienced">Experienced</option>
+                <option value="Fresher">Fresher</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Phone
+              <input type="text" id="profPhone" name="phone" placeholder="+256 / +91 / +971..." />
+            </label>
+            <label>Current Location
+              <input type="text" id="profLocation" name="location" placeholder="City, Country" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Education / Qualification
+              <input type="text" id="profEducation" name="education" placeholder="B.E. / B.Tech / Diploma Biomedical" />
+            </label>
+            <label>Experience (Years)
+              <input type="text" id="profExpYears" name="experience_years" placeholder="e.g., 3 years or Fresher" />
+            </label>
+          </div>
+          <label>Work Experience Details
+            <textarea id="profWorkExp" name="work_experience" rows="2" placeholder="Hospitals, medical devices serviced, PM/calibration, biomedical projects..."></textarea>
+          </label>
+          <label>Skills (comma-separated)
+            <input type="text" id="profSkills" name="skills" placeholder="MRI, Dialysis, Ventilator, ISO 13485, IEC 60601" />
+          </label>
+          <label>Upload Resume (.pdf, .docx, .txt)
+            <input type="file" id="profResumeFile" name="resume" accept=".pdf,.docx,.txt" />
+          </label>
+          <p id="currentResumeLabel" class="muted-sub"></p>
+          <button type="submit" class="btn btn-primary btn-block">Save Profile &amp; Resume</button>
+        </form>
+      </div>
+
+      <div id="recruiterProfilePanel" class="hidden">
+        <div id="recruiterSummaryCard" class="recruiter-card"></div>
+      </div>
+
+      <p id="profileFeedback" class="feedback-msg"></p>
+    </div>
+  </div>
+
+  <!-- Post Biomedical Job Modal -->
+  <div id="postJobModal" class="modal hidden">
+    <div class="modal-content modal-wide">
+      <div class="modal-header">
+        <h3>Post a Verified Biomedical Role</h3>
+        <button id="closePostModalBtn" class="close-btn" type="button">&times;</button>
+      </div>
+      <form id="postJobForm" class="modal-form">
+        <div class="form-row">
+          <label>Job Title
+            <input type="text" id="postTitle" placeholder="e.g., Biomedical Service Engineer" required />
+          </label>
+          <label>Company / Hospital
+            <input type="text" id="postCompany" placeholder="e.g., Norvik Hospital" required />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Location
+            <input type="text" id="postLocation" placeholder="e.g., Kampala, Uganda" required />
+          </label>
+          <label>Application Deadline
+            <input type="date" id="postDeadline" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>BioMed Domain
+            <select id="postCategory">
+              <option value="Biomedical Engineering">Biomedical Engineering</option>
+              <option value="Medical Devices">Medical Devices</option>
+              <option value="Biotech Research">Biotech Research</option>
+              <option value="Quality &amp; Regulatory">Quality &amp; Regulatory</option>
+            </select>
+          </label>
+          <label>Candidate Level
+            <select id="postExpLevel">
+              <option value="Experienced">Experienced</option>
+              <option value="Fresher">Fresher</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Work Mode
+            <select id="postType">
+              <option value="On-site">On-site</option>
+              <option value="Hybrid">Hybrid</option>
+              <option value="Remote">Remote</option>
+            </select>
+          </label>
+          <label>Salary Details (if disclosed)
+            <input type="text" id="postSalary" placeholder="e.g., $25,000 - $35,000 / yr or Not Disclosed" />
+          </label>
+        </div>
+        <label>Source Portal / Website Name
+          <input type="text" id="postSource" value="BioMedJobs Verified" required />
+        </label>
+        <label>Required BioMed Skills (comma-separated)
+          <input type="text" id="postSkills" placeholder="MRI, Ultrasound, IEC 60601, Calibration" required />
+        </label>
+        <label>Full Job Details / Description
+          <textarea id="postDescription" rows="2" placeholder="Complete overview of the role and equipment/environment..." required></textarea>
+        </label>
+        <label>Key Responsibilities
+          <textarea id="postResponsibilities" rows="2" placeholder="Maintenance, calibration, safety testing, regulatory compliance..." required></textarea>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Publish Biomedical Job</button>
+      </form>
+      <p id="postJobFeedback" class="feedback-msg"></p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
